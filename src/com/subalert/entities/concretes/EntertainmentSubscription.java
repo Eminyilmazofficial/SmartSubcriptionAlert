@@ -1,5 +1,7 @@
 package com.subalert.entities.concretes;
 
+import com.subalert.core.exceptions.InvalidSubscriptionDataException;
+
 import java.time.LocalDate;
 
 /**
@@ -13,7 +15,7 @@ public class EntertainmentSubscription extends DigitalSubscription {
     // Number of the user count.
     private int userCount;
 
-    // Number of the extre user fee.
+    // Number of the extra user fee.
     private double extraUserFee;
 
     /**
@@ -68,8 +70,7 @@ public class EntertainmentSubscription extends DigitalSubscription {
         if (userCount >= 1) {
             this.userCount = userCount;
         } else {
-            System.out.println("Please enter 1 or bigger than 1 integer number.");
-            this.userCount = 1;
+            throw new InvalidSubscriptionDataException("User count must be at least 1.");
         }
 
 
@@ -89,7 +90,7 @@ public class EntertainmentSubscription extends DigitalSubscription {
             this.extraUserFee = extraUserFee;
 
         } else {
-            System.out.println("Please enter a number bigger than 0.");
+            throw new InvalidSubscriptionDataException("Extra user fee must not be negative.");
         }
     }
 

@@ -2,6 +2,8 @@ package com.subalert.entities.concretes;
 
 import com.subalert.entities.abstracts.Subscription;
 
+import com.subalert.core.exceptions.InvalidSubscriptionDataException;
+
 import java.time.LocalDate;
 
 /**
@@ -72,11 +74,12 @@ public class DigitalSubscription extends Subscription {
 
 
     public void setPlatform(String platform) {
-        if (platform != null && !platform.trim().isEmpty())//Checking the platform is empty
+        //Checking the platform is empty
+        if (platform != null && !platform.trim().isEmpty())
         {
             this.platform = platform.trim();
         } else {
-            System.out.println("Please enter a platform name.");
+                throw new InvalidSubscriptionDataException("Name must not be null or empty");
         }
     }
 
@@ -107,7 +110,7 @@ public class DigitalSubscription extends Subscription {
         if (discountRate >= 0.0f && discountRate <= 1.0f) {
             this.discountRate = discountRate;
         } else {
-            System.out.println("Discount rate must be between 0.0 and 1.0.");
+            throw new InvalidSubscriptionDataException("Discount rate must be between 0.0 and 1.0.");
         }
     }
 

@@ -1,14 +1,15 @@
 package com.subalert.entities.abstracts;
 
+import com.subalert.core.exceptions.InvalidSubscriptionDataException;
 import com.subalert.entities.concretes.Category;
 
 import java.time.LocalDate;
+
 /**
  * Abstract base class representing a recurring subscription.
  * Holds common properties such as pricing, billing cycle, and alert settings.
  */
-public abstract class Subscription
-{
+public abstract class Subscription {
     // Unique identifier assigned automatically to each subscription.
     private final int id;
 
@@ -54,8 +55,10 @@ public abstract class Subscription
      * Returns details specific to the subscription type.
      *
      * @return a string about the details.
-     * */
+     *
+     */
     public abstract String getSubscriptionDetails();
+
     /**
      * Constructs a new Subscription with default alert and currency settings.
      *
@@ -65,45 +68,48 @@ public abstract class Subscription
      * @param startDate         the start date of the subscription
      * @param billingPeriodDays the renewal interval in days
      */
-    protected Subscription(String name, Category category, double price,LocalDate startDate,short billingPeriodDays){
-        this.name = name;
-        this.category = category;
-        this.price = price;
-        this.startDate = startDate;
-        this.billingPeriodDays = billingPeriodDays;
-        this.nextPaymentDate = startDate.plusDays(billingPeriodDays);
-        this.id = ++counter;
-        this.alertDaysBefore = 3;
-        this.currencySymbol = '₺';
+    protected Subscription(String name, Category category, double price, LocalDate startDate, short billingPeriodDays) {
+        setName(name);
+        setCategory(category);
+        setPrice(price);
+        setStartDate(startDate);
+        setBillingPeriodDays(billingPeriodDays);
+        setNextPaymentDate(this.startDate.plusDays(this.billingPeriodDays));
+        setAlertDaysBefore((byte) 3);
+        setCurrencySymbol('₺');
         this.isActive = true;
+        this.id = ++counter;
     }
+
     /**
-    * Renewing the Subscription date.
-    * */
-    public void renewSubscription()
-    {
-        this.nextPaymentDate  = this.nextPaymentDate.plusDays(billingPeriodDays);
+     * Renewing the Subscription date.
+     *
+     */
+    public void renewSubscription() {
+        this.nextPaymentDate = this.nextPaymentDate.plusDays(billingPeriodDays);
     }
+
     /**
-    * Checks whether an alert should be triggered today.
-    *
-    * @return true if an alert should be triggered today, false otherwise
-    * */
-    public boolean isAlertDue()
-    {
-        if(!isActive){
+     * Checks whether an alert should be triggered today.
+     *
+     * @return true if an alert should be triggered today, false otherwise
+     *
+     */
+    public boolean isAlertDue() {
+        if (!isActive) {
             return false;
         }
         LocalDate today = LocalDate.now();
         LocalDate alertDate = nextPaymentDate.minusDays(alertDaysBefore);
 
-        return today.isEqual(alertDate)||today.isAfter(alertDate);
+        return today.isEqual(alertDate) || today.isAfter(alertDate);
     }
+
     /**
-        * Calculates the base annual cost.
-        *
-        * @return the yearly base cost.
- */
+     * Calculates the base annual cost.
+     *
+     * @return the yearly base cost.
+     */
     protected double calculateBaseAnnualCost() {
         return (365.0 / billingPeriodDays) * price;
     }
@@ -112,8 +118,9 @@ public abstract class Subscription
      * Calculates the base monthly cost.
      *
      * @return the monthly base cost.
-     * */
-    protected double calculateBaseMonthlyCost(){
+     *
+     */
+    protected double calculateBaseMonthlyCost() {
         return (30.0 / billingPeriodDays) * price;
     }
 
@@ -125,71 +132,104 @@ public abstract class Subscription
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public final void setName(String name) {
+        if (name != null && !name.trim().isEmpty()) {
+            this.name = name.trim();
+        } else {
+            throw new InvalidSubscriptionDataException("Subscription name must not be null or empty.");
+        }
     }
 
     public Category getCategory() {
         return category;
     }
 
-    public void setCategory(Category category) {
-        this.category = category;
+    public final void setCategory(Category category) {
+        if (category != null) {
+            this.category = category;
+        } else {
+            throw new InvalidSubscriptionDataException("Category must not be null.");
+        }
     }
 
     public double getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
-        this.price = price;
+    public final void setPrice(double price) {
+        if (price >= 0.0) {
+            this.price = price;
+        } else {
+            throw new InvalidSubscriptionDataException("Price must be 0 or greater than 0.");
+        }
     }
 
     public LocalDate getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(LocalDate startDate) {
-        this.startDate = startDate;
+    public final void setStartDate(LocalDate startDate) {
+        if (startDate != null) {
+            this.startDate = startDate;
+        } else {
+            throw new InvalidSubscriptionDataException("Start date must not be null.");
+        }
     }
 
     public LocalDate getNextPaymentDate() {
         return nextPaymentDate;
     }
 
-    public void setNextPaymentDate(LocalDate nextPaymentDate) {
-        this.nextPaymentDate = nextPaymentDate;
+    public final void setNextPaymentDate(LocalDate nextPaymentDate) {
+        if (nextPaymentDate != null && this.startDate != null && !nextPaymentDate.isBefore(this.startDate)) {
+            this.nextPaymentDate = nextPaymentDate;
+        } else {
+            throw new InvalidSubscriptionDataException("Next payment date must not be null or before start date.");
+        }
     }
 
     public byte getAlertDaysBefore() {
         return alertDaysBefore;
     }
 
-    public void setAlertDaysBefore(byte alertDaysBefore) {
-        this.alertDaysBefore = alertDaysBefore;
+    public final void setAlertDaysBefore(byte alertDaysBefore) {
+        if (alertDaysBefore >= 0) {
+            this.alertDaysBefore = alertDaysBefore;
+        } else {
+            throw new InvalidSubscriptionDataException("Alert days before must not be negative.");
+        }
+
     }
 
     public short getBillingPeriodDays() {
         return billingPeriodDays;
     }
 
-    public void setBillingPeriodDays(short billingPeriodDays) {
-        this.billingPeriodDays = billingPeriodDays;
+    public final void setBillingPeriodDays(short billingPeriodDays) {
+        if (billingPeriodDays > 0) {
+            this.billingPeriodDays = billingPeriodDays;
+        } else {
+            throw new InvalidSubscriptionDataException("Billing period days must be greater than 0.");
+        }
     }
 
     public char getCurrencySymbol() {
         return currencySymbol;
     }
 
-    public void setCurrencySymbol(char currencySymbol) {
-        this.currencySymbol = currencySymbol;
+    public final void setCurrencySymbol(char currencySymbol) {
+        if (!Character.isWhitespace(currencySymbol) && currencySymbol != '\0') {
+            this.currencySymbol = currencySymbol;
+        } else {
+            throw new InvalidSubscriptionDataException("Currency symbol must not be empty.");
+        }
     }
 
     public boolean isActive() {
         return isActive;
     }
 
-    public void setActive(boolean active) {
+    public final void setActive(boolean active) {
         isActive = active;
     }
 
@@ -209,4 +249,3 @@ public abstract class Subscription
                 '}';
     }
 }
-

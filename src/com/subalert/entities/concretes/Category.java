@@ -1,7 +1,10 @@
 package com.subalert.entities.concretes;
 
+import com.subalert.core.exceptions.InvalidSubscriptionDataException;
+
 import java.util.Objects;
 
+import java.util.Locale;
 
 /**
  * Represents a subscription category with a monthly spending limit.
@@ -21,28 +24,37 @@ public class Category {
 
     //The monthly budget limit of the category.
     private double monthlyBudgetLimit;
+
     /**
      * Constructs a Category
      *
-     * @param id                  the unique category id
-     * @param name                the name of the category
-     * @param description         the description of the category
-     * @param monthlyBudgetLimit  the monthly budget limit for this category
-     * */
+     * @param id                 the unique category id
+     * @param name               the name of the category
+     * @param description        the description of the category
+     * @param monthlyBudgetLimit the monthly budget limit for this category
+     *
+     */
     public Category(int id, String name, String description, double monthlyBudgetLimit) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.monthlyBudgetLimit = monthlyBudgetLimit;
+
+        if (id > 0) {
+            this.id = id;
+        } else {
+            throw new InvalidSubscriptionDataException("Id must be greater than 0");
+        }
+
+        setName(name);
+        setDescription(description);
+        setMonthlyBudgetLimit(monthlyBudgetLimit);
     }
 
     /**
      * Constructs a Category
      *
-     * @param id                  the unique category id
-     * @param name                the name of the category
-     * @param monthlyBudgetLimit  the monthly budget limit for this category
-     * */
+     * @param id                 the unique category id
+     * @param name               the name of the category
+     * @param monthlyBudgetLimit the monthly budget limit for this category
+     *
+     */
     public Category(int id, String name, double monthlyBudgetLimit) {
         this(id, name, "No description provided", monthlyBudgetLimit);
     }
@@ -56,22 +68,35 @@ public class Category {
     }
 
     public void setName(String name) {
-        this.name = name;
+        if (name == null || name.trim().isEmpty()) {
+            throw new InvalidSubscriptionDataException("Category name must not be empty or null");
+        } else {
+            this.name = name.trim();
+        }
     }
 
     public String getDescription() {
         return description;
     }
+
     public void setDescription(String description) {
         this.description = description;
     }
+
     public double getMonthlyBudgetLimit() {
         return monthlyBudgetLimit;
     }
 
     public void setMonthlyBudgetLimit(double monthlyBudgetLimit) {
-        this.monthlyBudgetLimit = monthlyBudgetLimit;
+
+        if (monthlyBudgetLimit >= 0.0) {
+            this.monthlyBudgetLimit = monthlyBudgetLimit;
+
+        } else {
+            throw new InvalidSubscriptionDataException("Monthly budget limit must be zero or bigger than zero.");
+        }
     }
+
     /**
      * Checks whether the given monthly spending exceeds this category's budget limit.
      *
@@ -91,6 +116,7 @@ public class Category {
                 ", monthlyBudgetLimit=" + monthlyBudgetLimit +
                 '}';
     }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -99,9 +125,11 @@ public class Category {
         return name != null && name.equalsIgnoreCase(category.name);
     }
 
+    //Locale.ROOT avoids Turkish 'I' case-mapping mismatch with equalsIgnoreCase.
+
     @Override
     public int hashCode() {
-        return Objects.hash(name == null ? null : name.toLowerCase());
+        return Objects.hash(name == null ? null : name.toLowerCase(Locale.ROOT));
     }
 
 }

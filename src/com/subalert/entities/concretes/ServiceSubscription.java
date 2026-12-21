@@ -1,11 +1,14 @@
 package com.subalert.entities.concretes;
 
+import com.subalert.core.exceptions.InvalidSubscriptionDataException;
 import com.subalert.entities.abstracts.Subscription;
 
 import java.time.LocalDate;
+
 /**
  * Represents a Service Subscription service (e.g, GYM, Internet)
- * */
+ *
+ */
 public class ServiceSubscription extends Subscription {
 
     // Name of the provider.
@@ -57,7 +60,7 @@ public class ServiceSubscription extends Subscription {
 
     /**
      * Sets the provider's name
-     *
+     * <p>
      * the if statement checks providerName is empty or null
      */
 
@@ -65,7 +68,7 @@ public class ServiceSubscription extends Subscription {
         if (providerName != null && !providerName.trim().isEmpty()) {
             this.providerName = providerName.trim();
         } else {
-            System.out.println("Please enter a provider name.");
+            throw new InvalidSubscriptionDataException("Provider name must not be empty or null.");
         }
 
     }
@@ -74,24 +77,28 @@ public class ServiceSubscription extends Subscription {
         return setupFee;
 
     }
+
     /**
      * Sets the setup fee
-     *
+     * <p>
      * the if statement checks setup fee bigger or equals zero
-     * */
+     *
+     */
 
     public void setSetupFee(double setupFee) {
         if (setupFee >= 0.0) {
             this.setupFee = setupFee;
         } else {
-            System.out.println("Setup fee cannot be negative (must be >= 0).");
+            throw new InvalidSubscriptionDataException("Setup fee cannot be negative (must be >= 0).");
         }
     }
+
     /**
      * Calculates annual cost
      *
      * @return annual cost added setup fee
-     * */
+     *
+     */
     @Override
     public double calculateAnnualCost() {
         return calculateBaseAnnualCost() + setupFee;
