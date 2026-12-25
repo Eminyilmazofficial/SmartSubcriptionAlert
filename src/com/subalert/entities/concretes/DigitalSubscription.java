@@ -79,7 +79,7 @@ public class DigitalSubscription extends Subscription {
         {
             this.platform = platform.trim();
         } else {
-                throw new InvalidSubscriptionDataException("Name must not be null or empty");
+                throw new InvalidSubscriptionDataException("Platform must not be null or empty");
         }
     }
 

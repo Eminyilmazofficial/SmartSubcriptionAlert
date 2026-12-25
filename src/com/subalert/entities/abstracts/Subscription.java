@@ -1,7 +1,11 @@
 package com.subalert.entities.abstracts;
 
+
 import com.subalert.core.exceptions.InvalidSubscriptionDataException;
+import com.subalert.core.interfaces.Alertable;
+import com.subalert.core.interfaces.Identifiable;
 import com.subalert.entities.concretes.Category;
+import java.time.temporal.ChronoUnit;
 
 import java.time.LocalDate;
 
@@ -9,7 +13,7 @@ import java.time.LocalDate;
  * Abstract base class representing a recurring subscription.
  * Holds common properties such as pricing, billing cycle, and alert settings.
  */
-public abstract class Subscription {
+public abstract class Subscription implements Identifiable, Alertable {
     // Unique identifier assigned automatically to each subscription.
     private final int id;
 
@@ -95,6 +99,7 @@ public abstract class Subscription {
      * @return true if an alert should be triggered today, false otherwise
      *
      */
+    @Override
     public boolean isAlertDue() {
         if (!isActive) {
             return false;
@@ -124,6 +129,7 @@ public abstract class Subscription {
         return (30.0 / billingPeriodDays) * price;
     }
 
+    @Override
     public int getId() {
         return id;
     }
@@ -231,6 +237,11 @@ public abstract class Subscription {
 
     public final void setActive(boolean active) {
         isActive = active;
+    }
+
+    @Override
+    public long getDaysRemaining(){
+        return ChronoUnit.DAYS.between(LocalDate.now(),nextPaymentDate);
     }
 
     @Override

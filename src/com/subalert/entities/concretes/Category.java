@@ -1,6 +1,7 @@
 package com.subalert.entities.concretes;
 
 import com.subalert.core.exceptions.InvalidSubscriptionDataException;
+import com.subalert.core.interfaces.Identifiable;
 
 import java.util.Objects;
 
@@ -10,7 +11,7 @@ import java.util.Locale;
  * Represents a subscription category with a monthly spending limit.
  */
 
-public class Category {
+public class Category implements Identifiable {
 
 
     // Unique identifier to each categories.
@@ -59,6 +60,7 @@ public class Category {
         this(id, name, "No description provided", monthlyBudgetLimit);
     }
 
+    @Override
     public int getId() {
         return id;
     }
