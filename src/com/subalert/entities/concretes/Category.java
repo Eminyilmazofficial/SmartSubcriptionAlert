@@ -124,10 +124,10 @@ public class Category implements Identifiable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Category category = (Category) o;
-        return name != null && name.equalsIgnoreCase(category.name);
+        return name != null && category.name != null
+                && name.toLowerCase(Locale.ROOT).equals(category.name.toLowerCase(Locale.ROOT));
     }
-
-    //Locale.ROOT avoids Turkish 'I' case-mapping mismatch with equalsIgnoreCase.
+    // Locale.ROOT keeps equals and hashCode consistent across locales.
 
     @Override
     public int hashCode() {

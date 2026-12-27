@@ -53,6 +53,25 @@ public class ServiceSubscription extends Subscription {
         setSetupFee(setupFee);
     }
 
+    /**
+     * Reconstructs a ServiceSubscription with an existing id.
+     *
+     * @param id                the existing unique subscription id
+     * @param name              the name of the subscription
+     * @param category          the category of the subscription
+     * @param price             the price per billing cycle
+     * @param startDate         the start date of the subscription
+     * @param billingPeriodDays the renewal interval in days
+     * @param providerName      the name of provider
+     * @param setupFee          the setup fee of the subscription
+     */
+    public ServiceSubscription(int id, String name, Category category, double price,
+                               LocalDate startDate, short billingPeriodDays,
+                               String providerName, double setupFee) {
+        super(id, name, category, price, startDate, billingPeriodDays);
+        setProviderName(providerName);
+        setSetupFee(setupFee);
+    }
 
     public String getProviderName() {
         return providerName;

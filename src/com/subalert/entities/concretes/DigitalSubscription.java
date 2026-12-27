@@ -52,6 +52,26 @@ public class DigitalSubscription extends Subscription {
     }
 
     /**
+     * Reconstructs a DigitalSubscription with an existing id.
+     *
+     * @param id                the existing unique subscription id
+     * @param name              the name of the subscription
+     * @param category          the category this subscription belongs to
+     * @param price             the recurring price per billing period
+     * @param startDate         the start date of the subscription
+     * @param billingPeriodDays the billing cycle length in days
+     * @param platform          the platform or service provider name
+     * @param discountRate      the discount rate between 0.0 and 1.0
+     */
+    public DigitalSubscription(int id, String name, Category category, double price,
+                               LocalDate startDate, short billingPeriodDays,
+                               String platform, float discountRate) {
+        super(id, name, category, price, startDate, billingPeriodDays);
+        setPlatform(platform);
+        setDiscountRate(discountRate);
+    }
+
+    /**
      * Calculates the total annual cost after applying the discount rate.
      *
      * @return the discounted annual cost
@@ -75,11 +95,10 @@ public class DigitalSubscription extends Subscription {
 
     public void setPlatform(String platform) {
         //Checking the platform is empty
-        if (platform != null && !platform.trim().isEmpty())
-        {
+        if (platform != null && !platform.trim().isEmpty()) {
             this.platform = platform.trim();
         } else {
-                throw new InvalidSubscriptionDataException("Platform must not be null or empty");
+            throw new InvalidSubscriptionDataException("Platform must not be null or empty");
         }
     }
 

@@ -58,6 +58,29 @@ public class EntertainmentSubscription extends DigitalSubscription {
         setExtraUserFee(extraUserFee);
     }
 
+    /**
+     * Reconstructs an EntertainmentSubscription with an existing id.
+     *
+     * @param id                the existing unique subscription id
+     * @param name              the name of the subscription
+     * @param category          the category this subscription belongs to
+     * @param price             the recurring price per billing period
+     * @param startDate         the start date of the subscription
+     * @param billingPeriodDays the billing cycle length in days
+     * @param platform          the platform or service provider name
+     * @param discountRate      the discount rate between 0.0 and 1.0
+     * @param userCount         the user number of the subscription
+     * @param extraUserFee      the extra user's fee
+     */
+    public EntertainmentSubscription(int id, String name, Category category, double price,
+                                     LocalDate startDate, short billingPeriodDays,
+                                     String platform, float discountRate,
+                                     int userCount, double extraUserFee) {
+        super(id, name, category, price, startDate, billingPeriodDays, platform, discountRate);
+        setUserCount(userCount);
+        setExtraUserFee(extraUserFee);
+    }
+
     public int getUserCount() {
         return userCount;
     }

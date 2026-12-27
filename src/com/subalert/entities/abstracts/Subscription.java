@@ -84,7 +84,36 @@ public abstract class Subscription implements Identifiable, Alertable {
         this.isActive = true;
         this.id = ++counter;
     }
-
+    /**
+     * Reconstructs a Subscription with an existing id loaded from storage.
+     * Updates the static counter if needed to prevent duplicate ids.
+     *
+     * @param id                the existing unique subscription id
+     * @param name              the name of the subscription
+     * @param category          the category of the subscription
+     * @param price             the price per billing cycle
+     * @param startDate         the start date of the subscription
+     * @param billingPeriodDays the renewal interval in days
+     */
+    protected Subscription(int id, String name, Category category, double price,
+                           LocalDate startDate, short billingPeriodDays) {
+        if (id <= 0) {
+            throw new InvalidSubscriptionDataException("Id must be greater than 0.");
+        }
+        setName(name);
+        setCategory(category);
+        setPrice(price);
+        setStartDate(startDate);
+        setBillingPeriodDays(billingPeriodDays);
+        setNextPaymentDate(this.startDate.plusDays(this.billingPeriodDays));
+        setAlertDaysBefore((byte) 3);
+        setCurrencySymbol('₺');
+        this.isActive = true;
+        this.id = id;
+        if (id > counter) {
+            counter = id;
+        }
+    }
     /**
      * Renewing the Subscription date.
      *
