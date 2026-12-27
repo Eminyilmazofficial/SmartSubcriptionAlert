@@ -22,7 +22,7 @@ import java.util.List;
 
 public abstract class AbstractFileRepository<T extends Identifiable> implements Repository<T> {
 
-    // Column seperator's char.
+    // Column separator's char.
     private static final char DELIMITER = '|';
 
     // Escaping char.
